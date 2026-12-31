@@ -43,9 +43,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
         if self.path != "/ingest": return self._json({"error":"not found"},404)
-        length = min(int(self.headers.get("Content-Length",0)), 262144)
+        try: length = int(self.headers.get("Content-Length",0))
+        except ValueError: return self._json({"error":"bad content-length"},400)
+        if length < 0: return self._json({"error":"bad content-length"},400)
+        if length > 262144: return self._json({"error":"too large"},413)
         try: data = json.loads(self.rfile.read(length) or b"{}")
         except Exception: return self._json({"error":"invalid json"},400)
+        if not isinstance(data, dict) or not isinstance(data.get("events",[]), list):
+            return self._json({"error":"events must be a list"},400)
         self._json({"ok": True, "ingested": STORE.ingest(data.get("events",[]))})
     def do_GET(self):
         if self.path == "/health": return self._json({"ok": True})
