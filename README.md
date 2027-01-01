@@ -24,3 +24,8 @@ Opt-in telemetry for Daniel's projects: small SDKs in five languages that send b
 
 - `docs/schema.md` — event schema
 - `collector/collector.py` — minimal aggregating collector
+
+---
+
+Built by Daniel Rosemann near Frankfurt. Issues and PRs welcome.
+Voluntary support only, no SLAs. — Daniel
